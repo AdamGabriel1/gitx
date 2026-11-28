@@ -1,0 +1,8 @@
+[package]
+name = "gitx"
+version = "0.1.0"
+edition = "2021"
+description = "Atalhos de Git no terminal: status, log, branches e sync"
+license = "MIT"
+
+[dependencies]
