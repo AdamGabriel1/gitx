@@ -35,7 +35,11 @@ pub fn analisar_status(saida: &str) -> Estado {
     for linha in saida.lines() {
         if let Some(resto) = linha.strip_prefix("## ") {
             let nome = resto.split("...").next().unwrap_or(resto);
-            e.branch = nome.trim_start_matches("No branch yet on ").to_string();
+            // Repositório sem commits: o git escreve "No commits yet on <branch>".
+            e.branch = nome
+                .trim_start_matches("No commits yet on ")
+                .trim_start_matches("No branch yet on ")
+                .to_string();
             continue;
         }
         let mut cs = linha.chars();
@@ -166,6 +170,9 @@ mod testes {
 
     #[test]
     fn status_repositorio_novo() {
+        let e = analisar_status("## No commits yet on main\n?? a.txt\n");
+        assert_eq!(e.branch, "main");
+        assert_eq!(e.nao_rastreados, 1);
         let e = analisar_status("## No branch yet on main\n");
         assert_eq!(e.branch, "main");
     }
