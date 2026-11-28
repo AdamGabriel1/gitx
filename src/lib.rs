@@ -5,7 +5,13 @@ use std::process::Command;
 
 /// Executa `git` com os argumentos dados no diretório atual e devolve a saída.
 pub fn git(args: &[&str]) -> Result<String, String> {
+    git_em(std::path::Path::new("."), args)
+}
+
+/// Executa `git` dentro de `dir`.
+pub fn git_em(dir: &std::path::Path, args: &[&str]) -> Result<String, String> {
     let saida = Command::new("git")
+        .current_dir(dir)
         .args(args)
         .output()
         .map_err(|e| format!("não foi possível executar git: {e}"))?;
@@ -103,6 +109,19 @@ pub fn mostrar_status() -> Result<String, String> {
         "branch: {}\nstaged: {}  modificados: {}  não rastreados: {}",
         e.branch, e.staged, e.modificados, e.nao_rastreados
     ))
+}
+
+/// Commits recentes de `dir`, já analisados.
+pub fn commits_em(dir: &std::path::Path, n: usize) -> Result<Vec<Commit>, String> {
+    let n_str = n.to_string();
+    let saida = git_em(dir, &["log", "-n", &n_str, "--format=%h%x1f%an%x1f%ar%x1f%s"])?;
+    Ok(analisar_log(&saida))
+}
+
+/// Ramos de `dir`, já analisados.
+pub fn ramos_em(dir: &std::path::Path) -> Result<Vec<Ramo>, String> {
+    let saida = git_em(dir, &["branch", "--format=%(HEAD)\t%(refname:short)\t%(committerdate:relative)"])?;
+    Ok(analisar_branches(&saida))
 }
 
 pub fn mostrar_log(n: usize) -> Result<String, String> {
